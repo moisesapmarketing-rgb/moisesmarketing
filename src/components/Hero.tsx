@@ -1,199 +1,134 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
+
+/* Pon esto en false si prefieres la portada solo con el video, sin la franja de cifras. */
+const MOSTRAR_CIFRAS = false;
 
 export default function Hero() {
-  const containerRef = useRef<HTMLElement>(null);
+  /* null mientras no sabemos el ancho: así descargamos un solo video, no los dos */
+  const [esMovil, setEsMovil] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const eyebrow = el.querySelector<HTMLElement>(".hero-eyebrow");
-      if (eyebrow) eyebrow.style.transform = `translateY(${y * 0.12}px)`;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const mq = window.matchMedia("(max-width: 768px)");
+    const aplicar = () => setEsMovil(mq.matches);
+    aplicar();
+    mq.addEventListener("change", aplicar);
+    return () => mq.removeEventListener("change", aplicar);
   }, []);
+
+  const fuente = esMovil ? "/portada-celular.mp4" : "/portada-escritorio.mp4";
+  const cartel = esMovil ? "/portada-celular.jpg" : "/portada-escritorio.jpg";
 
   return (
     <section
-      ref={containerRef}
       id="inicio"
+      className="hero-portada"
       style={{
-        minHeight: "100svh",
         background: "#0a0a0a",
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
-        padding: "0 40px 64px",
         position: "relative",
         overflow: "hidden",
       }}
     >
-      {/* Background video */}
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
+      {/* Cartel: se pinta al instante, mientras el video carga */}
+      <div
         aria-hidden
+        className="hero-cartel"
         style={{
           position: "absolute",
           inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          objectPosition: "center top",
-          opacity: 0.45,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
         }}
-      >
-        <source src="/conf-utp.mp4" type="video/mp4" />
-      </video>
+      />
 
-      {/* Gradient overlay — darker at top and bottom for text legibility */}
+      {/* El video es la portada: a pantalla completa y sin velos encima */}
+      {esMovil !== null && (
+        <video
+          key={fuente}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster={cartel}
+          aria-hidden
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        >
+          <source src={fuente} type="video/mp4" />
+        </video>
+      )}
+
+      {/* Sombra corta arriba, solo para que el menú se siga leyendo sobre las partes claras */}
       <div
         aria-hidden
         style={{
           position: "absolute",
-          inset: 0,
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "160px",
           background:
-            "linear-gradient(180deg, rgba(10,10,10,0.85) 0%, rgba(10,10,10,0.3) 40%, rgba(10,10,10,0.75) 100%)",
+            "linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0) 100%)",
           pointerEvents: "none",
         }}
       />
 
-      {/* Subtle grid on top of video */}
-      <div
-        aria-hidden
+      {/*
+        El titular sigue existiendo para Google y para quien navega con lector
+        de pantalla, aunque ahora quien lo cuenta en pantalla es el video.
+      */}
+      <h1
         style={{
           position: "absolute",
-          inset: 0,
-          backgroundImage:
-            "linear-gradient(rgba(200,184,154,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(200,184,154,0.03) 1px, transparent 1px)",
-          backgroundSize: "80px 80px",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Live badge — top right */}
-      <div
-        style={{
-          position: "absolute",
-          top: "32px",
-          right: "40px",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          animation: "fadeUp 0.6s ease 1.2s both",
+          width: "1px",
+          height: "1px",
+          padding: 0,
+          margin: "-1px",
+          overflow: "hidden",
+          clip: "rect(0 0 0 0)",
+          clipPath: "inset(50%)",
+          whiteSpace: "nowrap",
+          border: 0,
         }}
       >
-        <span
-          style={{
-            width: "6px",
-            height: "6px",
-            borderRadius: "50%",
-            background: "#c8b89a",
-            display: "inline-block",
-          }}
-        />
-        <span
-          style={{
-            fontSize: "10px",
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
-            color: "#6b6b6b",
-          }}
-        >
-          Conferencia UTP — Lima, Perú
-        </span>
-      </div>
+        Moises Mejias — Consultor Comercial y Marketing. No solo redes. No solo
+        ventas. Todo el ciclo: estrategia comercial, marketing digital e
+        inteligencia artificial.
+      </h1>
 
-      {/* Content — bottom left */}
-      <div
-        style={{
-          position: "relative",
-          maxWidth: "1400px",
-          margin: "0 auto",
-          width: "100%",
-        }}
-      >
-        <p
-          className="hero-eyebrow"
-          style={{
-            fontSize: "11px",
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: "#6b6b6b",
-            marginBottom: "32px",
-            animation: "fadeUp 0.7s ease 0.1s both",
-          }}
-        >
-          Moises Mejias — Consultor Comercial & Marketing
-        </p>
-
-        <h1
-          style={{
-            fontSize: "clamp(52px, 9vw, 130px)",
-            fontWeight: 900,
-            lineHeight: 0.92,
-            letterSpacing: "-0.04em",
-            color: "#f0ede8",
-            marginBottom: "52px",
-            overflow: "hidden",
-          }}
-        >
-          {[
-            { text: "No solo redes.", delay: "0.2s", accent: false },
-            { text: "No solo ventas.", delay: "0.36s", accent: false },
-            { text: "Todo el ciclo.", delay: "0.52s", accent: true },
-          ].map(({ text, delay, accent }) => (
-            <span
-              key={text}
-              style={{ display: "block", overflow: "hidden", lineHeight: 1.05 }}
-            >
-              <span
-                style={{
-                  display: "block",
-                  color: accent ? "#c8b89a" : "#f0ede8",
-                  animation: `slideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) ${delay} both`,
-                }}
-              >
-                {text}
-              </span>
-            </span>
-          ))}
-        </h1>
-
-        {/* Sub + Stats row */}
+      {MOSTRAR_CIFRAS && (
         <div
           style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "40px",
-            borderTop: "1px solid rgba(255,255,255,0.08)",
-            paddingTop: "32px",
-            animation: "fadeUp 0.7s ease 0.72s both",
+            position: "relative",
+            width: "100%",
+            padding: "0 40px 40px",
+            background:
+              "linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.82) 55%)",
           }}
         >
-          <p
+          <div
+            className="hero-cifras"
             style={{
-              fontSize: "clamp(14px, 1.6vw, 18px)",
-              color: "#a8a8a8",
-              maxWidth: "480px",
-              lineHeight: 1.65,
-              fontWeight: 400,
+              maxWidth: "1400px",
+              margin: "0 auto",
+              paddingTop: "72px",
+              display: "flex",
+              gap: "48px",
+              flexWrap: "wrap",
+              animation: "fadeUp 0.7s ease 0.5s both",
             }}
           >
-            Estrategia comercial, marketing digital e inteligencia artificial
-            integrados en un solo proceso. Desde la marca hasta el cliente que
-            regresa.
-          </p>
-
-          <div style={{ display: "flex", gap: "48px", flexWrap: "wrap" }}>
             {[
               { value: "50+", label: "Marcas escaladas" },
               { value: "360°", label: "Ciclo comercial" },
@@ -202,7 +137,7 @@ export default function Hero() {
               <div key={stat.label}>
                 <p
                   style={{
-                    fontSize: "clamp(36px, 4vw, 52px)",
+                    fontSize: "clamp(30px, 3.4vw, 46px)",
                     fontWeight: 900,
                     letterSpacing: "-0.04em",
                     color: "#f0ede8",
@@ -214,7 +149,7 @@ export default function Hero() {
                 <p
                   style={{
                     fontSize: "12px",
-                    color: "#9a9a9a",
+                    color: "#b4b4b4",
                     letterSpacing: "0.08em",
                     marginTop: "8px",
                   }}
@@ -225,10 +160,11 @@ export default function Hero() {
             ))}
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Scroll indicator */}
+      {/* Indicador de scroll */}
       <div
+        className="hero-scroll"
         style={{
           position: "absolute",
           bottom: "40px",
@@ -244,7 +180,7 @@ export default function Hero() {
             fontSize: "9px",
             letterSpacing: "0.18em",
             textTransform: "uppercase",
-            color: "#3a3a3a",
+            color: "rgba(240,237,232,0.55)",
             writingMode: "vertical-rl",
           }}
         >
@@ -254,7 +190,7 @@ export default function Hero() {
           style={{
             width: "1px",
             height: "56px",
-            background: "rgba(255,255,255,0.08)",
+            background: "rgba(255,255,255,0.18)",
             overflow: "hidden",
             position: "relative",
           }}
@@ -274,9 +210,17 @@ export default function Hero() {
       </div>
 
       <style>{`
-        @keyframes slideUp {
-          from { transform: translateY(108%); }
-          to   { transform: translateY(0); }
+        /* Altura asegurada: vh siempre, svh donde el navegador lo entienda
+           (evita el salto por la barra del navegador en el móvil). */
+        .hero-portada { min-height: 100vh; }
+        @supports (min-height: 100svh) {
+          .hero-portada { min-height: 100svh; }
+        }
+        .hero-cartel { background-image: url("/portada-escritorio.jpg"); }
+        @media (max-width: 768px) {
+          .hero-cartel { background-image: url("/portada-celular.jpg"); }
+          .hero-cifras { gap: 28px; padding-top: 56px; }
+          .hero-scroll { display: none; }
         }
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(18px); }
@@ -285,6 +229,9 @@ export default function Hero() {
         @keyframes scrollLine {
           0%   { transform: translateY(-100%); }
           100% { transform: translateY(300%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-cifras, .hero-scroll { animation: none !important; }
         }
       `}</style>
     </section>
