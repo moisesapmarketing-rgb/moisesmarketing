@@ -9,6 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 // Sección ID → color de fondo
 const COLORS: Record<string, string> = {
   inicio:           "#0a0a0a",  // Hero → negro
+  plataforma:       "#0B3068",  // Plataforma → azul
   "sobre-mi":       "#f2efe9",  // Manifesto → blanco
   servicios:        "#0B3068",  // Services → azul
   videos:           "#0a0a0a",  // VideoHub → negro

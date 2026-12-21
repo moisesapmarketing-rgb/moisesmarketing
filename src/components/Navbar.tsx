@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const links = [
+  { label: "Plataforma", href: "#plataforma" },
   { label: "Servicios", href: "#servicios" },
   { label: "Videos", href: "#videos" },
   { label: "Automatizaciones", href: "#automatizaciones" },
