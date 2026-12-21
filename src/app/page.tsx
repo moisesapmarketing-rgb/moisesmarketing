@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import Plataforma from "@/components/Plataforma";
 import Manifesto from "@/components/Manifesto";
 import Services from "@/components/Services";
 import VideoHub from "@/components/VideoHub";
@@ -13,6 +14,7 @@ export default function Home() {
     <main>
       <Navbar />
       <Hero />
+      <Plataforma />
       <Manifesto />
       <Services />
       <VideoHub />
